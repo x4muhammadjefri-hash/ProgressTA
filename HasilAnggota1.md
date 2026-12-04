@@ -2,15 +2,15 @@
 
 Membuat bucket agar foto barang bisa tampil di website dan Anggota 2 dapat menyambungkannya.
 
-![Tampilan Preview](daryy/creat_buket.jpg)
+![Tampilan Preview](daryy/create_buket.jpg)
 
 Mengaktifkan Public Development URL
 
-![Tampilan Preview](daryy/creat_buket1.jpg)
+![Tampilan Preview](daryy/create_buket1.jpg)
 
 Berhasil
 
-![Tampilan Preview](daryy/creat_buket3.jpg)
+![Tampilan Preview](daryy/create_buket3.jpg)
 
 **Project Yang dihasilkan dari Anggota 1**
 
