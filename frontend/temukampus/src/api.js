@@ -1,0 +1,25 @@
+const BASE_URL = import.meta.env.VITE_API_URL || 'http:localhost:8787'
+
+export async function kirimLaporan(formData) {
+    const res = await fetch(`${BASE_URL}/api/items`,{
+        method: 'POST',
+        body: formData,
+    })
+
+    if (!res.ok) throw new Error('Gagal mengirim laporan')
+        return res.json()
+}
+
+export async function ambilLaporanSaya() {
+    const res = await fetch(`${BASE_URL}/api/items/me`)
+    if (!res.ok) throw new Error('Gagal mengambil laporan saya')
+        return res.json()
+}
+
+export async function tandaiClaimed(id) {
+    const res = await fetch(`${BASE_URL}/api/items/${id}/claim`, {
+        method: 'PATCH',
+    })
+    if (!res.ok) throw new Error('Gagal mengupdate status')
+        return res.json()
+}
