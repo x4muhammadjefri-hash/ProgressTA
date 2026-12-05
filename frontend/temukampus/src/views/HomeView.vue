@@ -1,4 +1,3 @@
-
 <script setup>
 import { ref, computed } from 'vue'
 
@@ -50,6 +49,7 @@ const barangDitampilkan = computed(() => {
 })
 </script>
 
+<!-- Halaman utama (Beranda) -->
 <template>
   <div class="min-h-screen bg-slate-50">
     <!-- Navbar -->

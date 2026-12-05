@@ -1,5 +1,7 @@
+<!-- Menampilkan form input data barang hilang/ditemukan -->
 <template>
-    <div class="max-w-lg mx-auto bg-white p-6 rounded shadow">
+    <div class="min-h-screen bg-slate-50 py-10 px-4">
+        <div class="max-w-lg mx-auto bg-white p-6 rounded shadow">
         <h1 class="text-2xl font-bold mb-4">Buat Laporan Barang</h1>
 
         <form @submit.prevent="kirim" class="space-y-3">
@@ -13,7 +15,7 @@
                 <option value="ditemukan">Ditemukan</option>
             </select>
 
-            <input v-model="lokasi" placeholder="Lokasi (misal: Kantin)" class="w-full border p-2 rounded"required/>
+            <input v-model="lokasi" placeholder="Lokasi (misal: Kantin)" class="w-full border p-2 rounded" required/>
             
             <input type="date" v-model="tanggal" class="w-full border p-2 rounded" required/>
 
@@ -34,6 +36,7 @@
                 {{ loading ? 'mengirim...' : 'kirim laporan' }}
             </button>
         </form>
+        </div>
     </div>
 </template>
 

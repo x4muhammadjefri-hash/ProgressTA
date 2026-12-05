@@ -1,5 +1,7 @@
+<!-- Menampilkan daftar laporan yang dibuat oleh user -->
 <template>
-    <div class="max-w-2xl mx-auto">
+    <div class="min-h-screen bg-slate-50 py-10 px-4">
+        <div class="max-w-2xl mx-auto">
         <h1 class="text-2xl font-bold mb-4">Laporan Saya</h1>
 
         <p v-if="loading">Memuat...</p>
@@ -24,11 +26,13 @@
             <span v-else class="text-green-600 text-sm">✔️ Selesai</span>
         </div>
         </div>
+        </div>
     </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
+// Mengambil fungsi API dari anggota 2 untuk integrasi data
 import { ambilLaporanSaya, tandaiClaimed } from './api'
 
 const laporan= ref([])
@@ -45,5 +49,15 @@ async function load() {
     }
 }
 
+async function claim(id) {
+    if (!confirm('Tandai barang sudah kembali?')) return
+    try {
+        await tandaiClaimed(id)
+        alert('Barang ditandai sudah kembali')
+        load()
+    } catch (e) {
+        alert(e.message)
+    }
+}
 onMounted(load)
 </script>
