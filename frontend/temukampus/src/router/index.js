@@ -19,12 +19,12 @@ const router = createRouter({
     {
       path: '/form',
       name: 'form',
-      component: () => import('../views/FormLaporan.vue'),
+      component: () => import('../views/FormLaporan.vue')
     },
     {
-      path: '/laporan/saya',
+      path: '/laporan-saya',
       name: 'laporan-saya',
-      component: () => import('../views/LaporanSaya.vue'),
+      component: () => import('../views/LaporanSaya.vue')
     }
   ],
 })
