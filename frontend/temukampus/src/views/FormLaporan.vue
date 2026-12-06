@@ -43,7 +43,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { kirimLaporan } from './api'
+import { kirimLaporan } from '../api'
 
 const judul = ref('')
 const tipe = ref('hilang')

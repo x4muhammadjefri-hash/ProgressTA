@@ -5,7 +5,7 @@
         <h1 class="text-2xl font-bold mb-4">Laporan Saya</h1>
 
         <p v-if="loading">Memuat...</p>
-        <P v-else-if="error" class="text-red-600">{{ error }}</P>
+        <p v-else-if="error" class="text-red-600">{{ error }}</P>
         <p v-else-if="laporan.length === 0">Belum ada laporan</p>
 
         <div v-else class="space-y-3">
@@ -33,7 +33,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 // Mengambil fungsi API dari anggota 2 untuk integrasi data
-import { ambilLaporanSaya, tandaiClaimed } from './api'
+import { ambilLaporanSaya, tandaiClaimed } from '../api'
 
 const laporan= ref([])
 const loading= ref(true)

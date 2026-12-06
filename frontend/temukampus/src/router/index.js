@@ -16,6 +16,16 @@ const router = createRouter({
       name: 'detail',
       component: DetailView,
     },
+    {
+      path: '/form',
+      name: 'form',
+      component: () => import('../views/FormLaporan.vue'),
+    },
+    {
+      path: '/laporan/saya',
+      name: 'laporan-saya',
+      component: () => import('../views/LaporanSaya.vue'),
+    }
   ],
 })
 
