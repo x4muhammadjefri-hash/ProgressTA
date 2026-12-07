@@ -1,0 +1,14 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "backend-lost-found",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-04",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "lost-and-found-db",
+			"database_id": "5634fb56-4310-46cd-8af8-f49ff4b08a9f",
+			"remote": true
+		}
+	]
+}
