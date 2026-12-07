@@ -1,43 +1,88 @@
 <!-- Menampilkan form input data barang hilang/ditemukan -->
 <template>
-    <div class="min-h-screen bg-slate-50 py-10 px-4">
-        <div class="max-w-lg mx-auto bg-white p-6 rounded shadow">
-        <h1 class="text-2xl font-bold mb-4">Buat Laporan Barang</h1>
+  <div class="min-h-screen bg-slate-50 py-10 px-4">
+    <div class="max-w-lg mx-auto bg-white p-6 rounded shadow">
+      <h1 class="text-2xl font-bold mb-4">Buat Laporan Barang</h1>
 
-        <form @submit.prevent="kirim" class="space-y-3">
-            <input v-model="judul"
-            placeholder="Judul barang(misal: dompet hitam)"
-            class="w-full border p-2 rounded" 
-            required/>
+      <form @submit.prevent="kirim" class="space-y-3">
+        <input 
+          v-model="judul" 
+          placeholder="Judul barang (misal: dompet hitam)" 
+          class="w-full border p-2 rounded" 
+          required 
+        />
 
-            <select v-model="tipe" class="w-full border p-2 rounded">
-                <option value="hilang">Hilang</option>
-                <option value="ditemukan">Ditemukan</option>
-            </select>
+        <select v-model="tipe" class="w-full border p-2 rounded">
+          <option value="hilang">Hilang</option>
+          <option value="ditemukan">Ditemukan</option>
+        </select>
 
-            <input v-model="lokasi" placeholder="Lokasi (misal: Kantin)" class="w-full border p-2 rounded" required/>
-            
-            <input type="date" v-model="tanggal" class="w-full border p-2 rounded" required/>
+        <input 
+          v-model="lokasi" 
+          placeholder="Lokasi (misal: Kantin)" 
+          class="w-full border p-2 rounded" 
+          required 
+        />
 
-            <textarea v-model="deskripsi" placeholder="Deskripsi / ciri-ciri" class="w-full border p-2 rounded" rows="3"></textarea>
+        <input 
+          type="date" 
+          v-model="tanggal" 
+          class="w-full border p-2 rounded" 
+          required 
+        />
 
-            <!-- input foto -->
-             <input type="file" accept="image/*" @change="pilihFoto" class="w-full" required/>
+        <textarea 
+          v-model="deskripsi" 
+          placeholder="Deskripsi / ciri-ciri" 
+          class="w-full border p-2 rounded" 
+          rows="3"
+        ></textarea>
 
-             <!-- preview foto -->
-              <div v-if="preview">
-                <p class="text-sm text-gray-600 mb-1">Preview Foto</p>
-                <img :src="preview" class="w-48 rounded border" />
-              </div>
+        <!-- INPUT FOTO CUSTOM -->
+        <div class="mt-2">
+          <!-- Muncul kalau BELUM ada foto -->
+          <div v-if="!preview">
+            <input 
+              type="file" 
+              accept="image/*" 
+              @change="pilihFoto" 
+              id="file-upload" 
+              class="hidden" 
+              required 
+            />
+            <label 
+              for="file-upload" 
+              class="cursor-pointer inline-block bg-gray-100 text-gray-700 border border-gray-300 px-4 py-2 rounded text-sm font-medium hover:bg-gray-200 transition"
+            >
+              + Pilih Foto
+            </label>
+            <span class="text-sm text-gray-400 ml-2">Belum ada file dipilih</span>
+          </div>
 
-                <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-                :disabled="loading">
-
-                {{ loading ? 'mengirim...' : 'kirim laporan' }}
+          <!-- Muncul kalau SUDAH ada foto -->
+          <div v-else>
+            <p class="text-sm font-medium text-gray-700 mb-2">Preview Foto:</p>
+            <img :src="preview" class="w-48 rounded border shadow-sm" />
+            <button 
+              type="button" 
+              @click="hapusFoto" 
+              class="block mt-2 text-sm text-red-500 hover:text-red-700 font-medium"
+            >
+              Ganti Foto
             </button>
-        </form>
+          </div>
         </div>
+
+        <button 
+          type="submit" 
+          class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 w-full font-bold" 
+          :disabled="loading"
+        >
+          {{ loading ? 'Mengirim...' : 'Kirim Laporan' }}
+        </button>
+      </form>
     </div>
+  </div>
 </template>
 
 <script setup>
@@ -56,31 +101,36 @@ const loading = ref(false)
 const router = useRouter()
 
 function pilihFoto(e) {
-    const f = e.target.files[0]
-    if (!f) return
-    file.value = f
-    // membuat url sementara dari file di memori 
-    preview.value = URL.createObjectURL(f)
+  const f = e.target.files[0]
+  if (!f) return
+  file.value = f
+  preview.value = URL.createObjectURL(f)
+}
+
+function hapusFoto() {
+  file.value = null
+  preview.value = ''
+  document.getElementById('file-upload').value = ''
 }
 
 async function kirim() {
-    loading.value = true
-    try {
-        const fd = new FormData()
-        fd.append('judul_barang', judul.value)
-        fd.append('tipe', tipe.value)
-        fd.append('lokasi', lokasi.value)
-        fd.append('tanggal', tanggal.value)
-        fd.append('deskripsi', deskripsi.value)
-        fd.append('foto', file.value)
+  loading.value = true
+  try {
+    const fd = new FormData()
+    fd.append('judul_barang', judul.value)
+    fd.append('tipe', tipe.value)
+    fd.append('lokasi', lokasi.value)
+    fd.append('tanggal', tanggal.value)
+    fd.append('deskripsi', deskripsi.value)
+    fd.append('foto', file.value)
 
-        await kirimLaporan(fd)
-        alert('Laporan berhasil dikirim')
-        router.push('/laporan-saya')
-    } catch (err) {
-        alert(err.message)
-    } finally {
-        loading.value = false
-    }
+    await kirimLaporan(fd)
+    alert('Laporan berhasil dikirim')
+    router.push('/laporan-saya')
+  } catch (err) {
+    alert(err.message)
+  } finally {
+    loading.value = false
+  }
 }
 </script>
