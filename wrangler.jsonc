@@ -10,5 +10,12 @@
 			"database_id": "4b7eddd9-fcb8-4992-89d9-ca74475f73f1",
 			"remote": true
 		}
-	]
+	],
+	 "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "foto-barang-kampus"
+    }
+  ]
+
 }

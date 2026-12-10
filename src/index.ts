@@ -3,9 +3,13 @@ import { cors } from 'hono/cors'
 
 type Bindings = {
   DB: D1Database
+  BUCKET: R2Bucket // [TAMBAHAN 1] Binding untuk Cloudflare R2
 }
 
 const app = new Hono<{ Bindings: Bindings }>()
+
+// [TAMBAHAN 2] Public Development URL R2 milikmu
+const R2_PUBLIC_URL = 'https://pub-4da5bb893af24e25b5110cbf4d1a1c2c.r2.dev'
 
 // Wajib di paling atas agar frontend diizinkan mengakses backend
 app.use('/*', cors())
@@ -29,7 +33,7 @@ app.get('/api/items/me', async (c) => {
   return c.json(results)
 })
 
-// 2. Simpan laporan baru ke tabel 'items'
+// 2. Simpan laporan baru + Upload foto ke Cloudflare R2
 app.post('/api/items', async (c) => {
   try {
     const formData = await c.req.formData()
@@ -42,18 +46,37 @@ app.post('/api/items', async (c) => {
     const deskripsi = String(formData.get('deskripsi') || formData.get('description') || '')
     const user_id = Number(formData.get('user_id') || 1)
 
+    // [TAMBAHAN 3] Ambil file foto dari FormData & upload ke bucket R2
+    const file = formData.get('foto') || formData.get('image') || formData.get('file')
+    let foto_url: string | null = null
+
+    if (file && file instanceof File && file.size > 0) {
+      const cleanName = file.name.replace(/[^a-zA-Z0-9.-]/g, '-')
+      const fileName = `${Date.now()}-${cleanName}`
+
+      await c.env.BUCKET.put(fileName, await file.arrayBuffer(), {
+        httpMetadata: {
+          contentType: file.type || 'image/jpeg'
+        }
+      })
+
+      foto_url = `${R2_PUBLIC_URL}/${fileName}`
+    }
+
+    // [TAMBAHAN 4] Simpan link foto_url ke kolom database D1
     const result = await c.env.DB
       .prepare(`
         INSERT INTO items
-        (user_id, judul_barang, kategori, tipe, lokasi, tanggal, deskripsi)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        (user_id, judul_barang, kategori, tipe, lokasi, tanggal, deskripsi, foto_url)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
       `)
-      .bind(user_id, judul_barang, kategori, tipe, lokasi, tanggal, deskripsi)
+      .bind(user_id, judul_barang, kategori, tipe, lokasi, tanggal, deskripsi, foto_url)
       .run()
 
     return c.json({
-      message: 'Laporan berhasil disimpan',
-      id: result.meta.last_row_id
+      message: 'Laporan dan foto berhasil disimpan',
+      id: result.meta.last_row_id,
+      foto_url
     }, 201)
 
   } catch (error) {
