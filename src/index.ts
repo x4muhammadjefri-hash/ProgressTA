@@ -1,4 +1,5 @@
 import { Hono } from 'hono'
+import { cors } from 'hono/cors'
 
 type Bindings = {
   DB: D1Database
@@ -6,97 +7,72 @@ type Bindings = {
 
 const app = new Hono<{ Bindings: Bindings }>()
 
-// Home
+// Wajib di paling atas agar frontend diizinkan mengakses backend
+app.use('/*', cors())
+
 app.get('/', (c) => {
-  return c.json({
-    message: 'Lost and Found API is running!'
-  })
+  return c.json({ message: 'Lost and Found API is running!' })
 })
 
-// Get all reports
-app.get('/api/reports', async (c) => {
+// 1. Ambil semua laporan dari tabel 'items'
+app.get('/api/items', async (c) => {
   const { results } = await c.env.DB
-    .prepare('SELECT * FROM reports ORDER BY created_at DESC')
+    .prepare('SELECT * FROM items ORDER BY id DESC')
     .all()
-
   return c.json(results)
 })
 
-// Get report by ID
-app.get('/api/reports/:id', async (c) => {
-  const id = c.req.param('id')
-
-  const report = await c.env.DB
-    .prepare('SELECT * FROM reports WHERE id = ?')
-    .bind(id)
-    .first()
-
-  if (!report) {
-    return c.json({ message: 'Report not found' }, 404)
-  }
-
-  return c.json(report)
+app.get('/api/items/me', async (c) => {
+  const { results } = await c.env.DB
+    .prepare('SELECT * FROM items ORDER BY id DESC')
+    .all()
+  return c.json(results)
 })
 
-export default app
-
-// Create new report
-app.post('/api/reports', async (c) => {
+// 2. Simpan laporan baru ke tabel 'items'
+app.post('/api/items', async (c) => {
   try {
-    const body = await c.req.json()
+    const formData = await c.req.formData()
 
-    const {
-      user_id,
-      category_id,
-      type,
-      title,
-      description,
-      location,
-      date,
-      image_url
-    } = body
+    const judul_barang = String(formData.get('judul_barang') || formData.get('title') || formData.get('nama_barang') || 'Laporan Barang')
+    const kategori = String(formData.get('kategori') || formData.get('category') || 'Lainnya')
+    const tipe = String(formData.get('tipe') || formData.get('type') || formData.get('status') || 'hilang').toLowerCase()
+    const lokasi = String(formData.get('lokasi') || formData.get('location') || '-')
+    const tanggal = String(formData.get('tanggal') || formData.get('date') || new Date().toISOString().split('T')[0])
+    const deskripsi = String(formData.get('deskripsi') || formData.get('description') || '')
+    const user_id = Number(formData.get('user_id') || 1)
 
-    // Validate required fields
-    if (!user_id || !type || !title || !location) {
-      return c.json({
-        message: 'user_id, type, title, and location are required'
-      }, 400)
-    }
-
-    if (type !== 'lost' && type !== 'found') {
-      return c.json({
-        message: "Type must be 'lost' or 'found'"
-      }, 400)
-    }
-
-    // Insert report into database
     const result = await c.env.DB
       .prepare(`
-        INSERT INTO reports
-        (user_id, category_id, type, title, description, location, date, image_url)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO items
+        (user_id, judul_barang, kategori, tipe, lokasi, tanggal, deskripsi)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
       `)
-      .bind(
-        user_id,
-        category_id || null,
-        type,
-        title,
-        description || null,
-        location,
-        date || null,
-        image_url || null
-      )
+      .bind(user_id, judul_barang, kategori, tipe, lokasi, tanggal, deskripsi)
       .run()
 
     return c.json({
-      message: 'Report created successfully',
-      report_id: result.meta.last_row_id
+      message: 'Laporan berhasil disimpan',
+      id: result.meta.last_row_id
     }, 201)
 
   } catch (error) {
+    console.error('Error POST /api/items:', error)
     return c.json({
-      message: 'Failed to create report',
+      message: 'Gagal menyimpan laporan',
       error: String(error)
     }, 500)
   }
 })
+
+// 3. Tandai barang sudah diklaim
+app.patch('/api/items/:id/claim', async (c) => {
+  const id = c.req.param('id')
+  await c.env.DB
+    .prepare("UPDATE items SET tipe = 'ditemukan' WHERE id = ?")
+    .bind(id)
+    .run()
+  return c.json({ message: 'Status updated' })
+})
+
+export default app
