@@ -1,48 +1,33 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { ambilSemuaBarang } from '../api'
 
 const pencarian = ref('')
 const filterStatus = ref('Semua')
+const daftarBarang = ref([])
+const loading = ref(true)
 
-const daftarBarang = ref([
-  {
-    id: 1,
-    nama: 'Dompet Hitam',
-    kategori: 'Aksesoris',
-    lokasi: 'Gedung A',
-    tanggal: '2 Desember 2026',
-    status: 'Hilang',
-    emoji: '👛',
-  },
-  {
-    id: 2,
-    nama: 'Botol Minum',
-    kategori: 'Perlengkapan',
-    lokasi: 'Perpustakaan',
-    tanggal: '1 Desember 2026',
-    status: 'Ditemukan',
-    emoji: '🧴',
-  },
-  {
-    id: 3,
-    nama: 'Buku Catatan',
-    kategori: 'Buku',
-    lokasi: 'Ruang Kelas B',
-    tanggal: '30 November 2026',
-    status: 'Hilang',
-    emoji: '📒',
-  },
-])
+onMounted(async () => {
+  try {
+    daftarBarang.value = await ambilSemuaBarang()
+  } catch (err) {
+    console.error('Error load beranda:', err)
+  } finally {
+    loading.value = false
+  }
+})
 
 const barangDitampilkan = computed(() => {
   return daftarBarang.value.filter((barang) => {
-    const cocokNama = barang.nama
+    const namaBarang = barang.judul_barang || ''
+    const cocokNama = namaBarang
       .toLowerCase()
       .includes(pencarian.value.toLowerCase())
 
+    const tipeBarang = (barang.tipe || '').toLowerCase()
     const cocokStatus =
       filterStatus.value === 'Semua' ||
-      barang.status === filterStatus.value
+      tipeBarang === filterStatus.value.toLowerCase()
 
     return cocokNama && cocokStatus
   })
@@ -99,43 +84,55 @@ const barangDitampilkan = computed(() => {
             v-for="status in ['Semua', 'Hilang', 'Ditemukan']"
             :key="status"
             @click="filterStatus = status"
-            class="px-4 py-2 rounded-lg text-sm font-semibold"
+            class="px-4 py-2 rounded-lg text-sm font-semibold transition"
             :class="filterStatus === status
               ? 'bg-blue-700 text-white'
-              : 'bg-white text-gray-600 border'"
+              : 'bg-white text-gray-600 border hover:bg-gray-50'"
           >
             {{ status }}
           </button>
         </div>
       </div>
 
+      <p v-if="loading" class="text-center text-gray-500 py-12">
+        Memuat daftar barang...
+      </p>
+
       <!-- Kartu Barang -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <div
           v-for="barang in barangDitampilkan"
           :key="barang.id"
           class="bg-white rounded-2xl shadow-sm border overflow-hidden hover:shadow-md transition"
         >
-          <div class="h-40 bg-blue-50 flex items-center justify-center">
-            <span class="text-7xl">{{ barang.emoji }}</span>
+          <!-- Foto Barang dari R2 -->
+          <div class="h-48 bg-blue-50 flex items-center justify-center overflow-hidden">
+            <img
+              v-if="barang.foto_url"
+              :src="barang.foto_url"
+              :alt="barang.judul_barang"
+              @error="$event.target.style.display = 'none'"
+              class="w-full h-full object-cover"
+            />
+            <span v-else class="text-5xl">📦</span>
           </div>
 
           <div class="p-5">
             <span
-              class="text-xs font-bold px-3 py-1 rounded-full"
-              :class="barang.status === 'Hilang'
+              class="text-xs font-bold px-3 py-1 rounded-full capitalize"
+              :class="barang.tipe?.toLowerCase() === 'hilang'
                 ? 'bg-red-100 text-red-700'
                 : 'bg-green-100 text-green-700'"
             >
-              {{ barang.status }}
+              {{ barang.tipe }}
             </span>
 
             <h3 class="text-lg font-bold text-gray-800 mt-3">
-              {{ barang.nama }}
+              {{ barang.judul_barang }}
             </h3>
 
             <p class="text-sm text-gray-500 mt-2">
-              Kategori: {{ barang.kategori }}
+              Kategori: {{ barang.kategori || 'Lainnya' }}
             </p>
 
             <p class="text-sm text-gray-500">
@@ -150,7 +147,7 @@ const barangDitampilkan = computed(() => {
       </div>
 
       <p
-        v-if="barangDitampilkan.length === 0"
+        v-if="!loading && barangDitampilkan.length === 0"
         class="text-center text-gray-500 py-12"
       >
         Barang tidak ditemukan.
@@ -158,4 +155,3 @@ const barangDitampilkan = computed(() => {
     </main>
   </div>
 </template>
-
