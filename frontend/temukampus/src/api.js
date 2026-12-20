@@ -1,20 +1,26 @@
-// Menghubungkan frotend dengan backend cloudflare workers anggota 2
-const BASE_URL = import.meta.env.VITE_API_URL || ' http://127.0.0.1:8787'
+// Menghubungkan frontend dengan backend cloudflare workers anggota 2
+const BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8787'
+
+export async function ambilSemuaBarang() {
+    const res = await fetch(`${BASE_URL}/api/items`)
+    if (!res.ok) throw new Error('Gagal mengambil daftar barang')
+    return res.json()
+}
 
 export async function kirimLaporan(formData) {
-    const res = await fetch(`${BASE_URL}/api/items`,{
+    const res = await fetch(`${BASE_URL}/api/items`, {
         method: 'POST',
         body: formData,
     })
 
     if (!res.ok) throw new Error('Gagal mengirim laporan')
-        return res.json()
+    return res.json()
 }
 
 export async function ambilLaporanSaya() {
     const res = await fetch(`${BASE_URL}/api/items/me`)
     if (!res.ok) throw new Error('Gagal mengambil laporan saya')
-        return res.json()
+    return res.json()
 }
 
 export async function tandaiClaimed(id) {
@@ -22,5 +28,5 @@ export async function tandaiClaimed(id) {
         method: 'PATCH',
     })
     if (!res.ok) throw new Error('Gagal mengupdate status')
-        return res.json()
+    return res.json()
 }
