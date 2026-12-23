@@ -51,8 +51,8 @@ const barangDitampilkan = computed(() => {
     </nav>
 
     <!-- Hero -->
-    <section class="bg-blue-700 text-white py-16 px-6">
-      <div class="max-w-4xl mx-auto text-center">
+    <section class="bg-blue-700 text-white py-12 sm:py-16 px-4  sm:px-6">
+      <div class="w-full max-4x1 mx-auto text center">
         <h2 class="text-3xl md:text-4xl font-bold mb-4">
           Kehilangan atau Menemukan Barang?
         </h2>
@@ -73,7 +73,7 @@ const barangDitampilkan = computed(() => {
     </section>
 
     <!-- Daftar Barang -->
-    <main class="max-w-6xl mx-auto px-6 py-10">
+    <main class="w-full max-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
       <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
         <h2 class="text-2xl font-bold text-gray-800">
           Daftar Barang
@@ -99,7 +99,7 @@ const barangDitampilkan = computed(() => {
       </p>
 
       <!-- Kartu Barang -->
-      <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 py-4 sm:gap-6">
         <div
           v-for="barang in barangDitampilkan"
           :key="barang.id"
