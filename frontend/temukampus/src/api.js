@@ -1,5 +1,5 @@
 // Menghubungkan frontend dengan backend cloudflare workers anggota 2
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8787'
+const BASE_URL = import.meta.env.VITE_API_URL || 'https://backend-lost-found.x-4-muhammadjefri.workers.dev'
 
 export async function ambilSemuaBarang() {
     const res = await fetch(`${BASE_URL}/api/items`)

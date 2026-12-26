@@ -12,7 +12,7 @@
                 <div
                     v-for="item in laporan"
                     :key="item.id"
-                    class="bg-white p-4 sm:p-6 rounded-lg shadow flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
+                    class="w-full bg-white p-4 sm:p-6 rounded-lg shadow flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
                 >
                     <!-- Bagian Kiri: Foto di depan + Detail Teks -->
                     <div class="flex items-center gap-4 w-full sm:w-auto">
@@ -39,7 +39,7 @@
                     <button
                         v-if="item.status === 'open'"
                         @click="claim(item.id)"
-                        class="w-full bg-green-600 text-white px-4 py-2 rounded text-sm font-semibold shrink-0 hover:bg-green-700 transition"
+                        class="bg-green-600 text-white px-4 py-2 rounded text-sm font-semibold shrink-0 hover:bg-green-700 transition"
                     >
                         Tandai sudah kembali
                     </button>
