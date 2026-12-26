@@ -39,13 +39,13 @@ const barangDitampilkan = computed(() => {
   <div class="w-full min-h-screen bg-slate-50">
 
     <!-- Hero -->
-    <section class="w-full bg-blue-700 text-white py-12 sm:py-16 px-4 sm:px-6" >
+    <section class="w-full bg-blue-600  text-white  py-16 sm:py-9 px-4 sm:px-6" >
       <div class="w-full max-w-4xl mx-auto text-center">
         <h2 class="text-3xl md:text-4xl font-bold mb-4">
           Kehilangan atau Menemukan Barang?
         </h2>
 
-        <p class="text-blue-100 mb-8">
+        <p class="text-blue-100 mb-8 text-center">
           Temukan kembali barangmu melalui sistem pelaporan barang kampus.
         </p>
 
@@ -57,6 +57,7 @@ const barangDitampilkan = computed(() => {
             class="w-full rounded-xl px-5 py-4 text-gray-800 bg-white outline-none focus:ring-4 focus:ring-blue-300"
           />
         </div>
+        <p class="relative top-7 text-blue-100 mb-8 text-sm sm:text-base">NB: Jika ada yang menemukan atau kehilangan barang, bisa kunjungi ruang TU</p>
       </div>
     </section>
 
