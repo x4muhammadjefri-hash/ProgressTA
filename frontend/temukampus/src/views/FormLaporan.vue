@@ -1,42 +1,62 @@
 <!-- Menampilkan form input data barang hilang/ditemukan -->
 <template>
-  <div class="min-h-screen bg-slate-50 py-10 px-4">
-    <div class="max-w-lg mx-auto bg-white p-6 rounded shadow">
-      <h1 class="text-2xl font-bold mb-4">Buat Laporan Barang</h1>
+  <div class="w-full min-h-screen bg-slate-50 py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
+    <div class="w-full max-w-2xl mx-auto bg-white p-6 sm:p-8 rounded-lg shadow">
+      <h1 class="text-2xl sm:text-3xl font-bold mb-6 text-center sm:text-left">Buat Laporan Barang</h1>
 
-      <form @submit.prevent="kirim" class="space-y-3">
+      <form @submit.prevent="kirim" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Judul Barang</label>
+        
         <input 
           v-model="judul" 
           placeholder="Judul barang (misal: dompet hitam)" 
-          class="w-full border p-2 rounded" 
+          class="w-full border p-3 rounded" 
           required 
         />
+        </div>
 
+        <div>
+        
+        <label class="block text-sm font-medium text-gray-700 mb-1">Tipe</label>
         <select v-model="tipe" class="w-full border p-2 rounded">
           <option value="hilang">Hilang</option>
           <option value="ditemukan">Ditemukan</option>
         </select>
+       </div> 
 
+       <div>
+
+        <label class="block text-sm font-medium text-gray-700 mb-1">Lokasi</label>
         <input 
           v-model="lokasi" 
           placeholder="Lokasi (misal: Kantin)" 
-          class="w-full border p-2 rounded" 
+          class="w-full border p-3 rounded" 
           required 
         />
+       </div>
+       
+       <div>
 
+        <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
         <input 
           type="date" 
           v-model="tanggal" 
-          class="w-full border p-2 rounded" 
+          class="w-full border p-3 rounded" 
           required 
         />
+       </div> 
 
+       <div>
+
+        <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
         <textarea 
           v-model="deskripsi" 
           placeholder="Deskripsi / ciri-ciri" 
-          class="w-full border p-2 rounded" 
+          class="w-full border p-3 rounded" 
           rows="3"
         ></textarea>
+       </div> 
 
         <!-- INPUT FOTO CUSTOM -->
         <div class="mt-2">
